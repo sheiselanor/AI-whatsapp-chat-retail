@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test-visual-search:
+    name: Visual Search API — lint & unit tests
+    runs-on: ubuntu-22.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        working-directory: visual-search
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio httpx ruff
+
+      - name: Lint (ruff)
+        working-directory: visual-search
+        run: ruff check .
+
+      - name: Unit tests
+        working-directory: visual-search
+        run: pytest tests/ -v --tb=short
+        env:
+          INDEX_DIR: /tmp/test-index
+          ADMIN_KEY: ci-test-key
+          IMAGES_ROOTS: /tmp/test-images
+          MIN_SCORE: "0.18"
+
+  lint-and-test-stock-lookup:
+    name: Stock Lookup API — lint & unit tests
+    runs-on: ubuntu-22.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        working-directory: stock-lookup
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest ruff
+
+      - name: Lint (ruff)
+        working-directory: stock-lookup
+        run: ruff check .
+
+      - name: Unit tests
+        working-directory: stock-lookup
+        run: pytest tests/ -v --tb=short
+        env:
+          PUBLIC_BASE: https://example.com
+          ADMIN_KEY: ci-test-key
+          PRODUCT_DIR: /tmp/test-products/product
+          BULK_PRODUCT_DIR: /tmp/test-products/bulk_product
+          PRODUCT_VARIATION_DIR: /tmp/test-products/product_variation

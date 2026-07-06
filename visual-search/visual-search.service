@@ -1,0 +1,16 @@
+[Unit]
+Description=Visual Search API — Jewelry AI Platform
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/home/solverai/visual-search
+EnvironmentFile=/home/solverai/visual-search/etc/env
+ExecStart=/home/solverai/visual-search/.venv/bin/uvicorn app:app --host 0.0.0.0 --port 8090
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
